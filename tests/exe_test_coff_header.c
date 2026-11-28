@@ -27,6 +27,10 @@
 #include <stdlib.h>
 #endif
 
+#if defined( HAVE_STRING_H ) || defined( WINAPI )
+#include <string.h>
+#endif
+
 #include "exe_test_functions.h"
 #include "exe_test_libbfio.h"
 #include "exe_test_libcerror.h"
@@ -35,6 +39,7 @@
 #include "exe_test_memory.h"
 #include "exe_test_unused.h"
 
+#include "../libexe/exe_file_header.h"
 #include "../libexe/libexe_coff_header.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT )
@@ -272,6 +277,176 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libexe_coff_header_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_coff_header_read_data(
+     void )
+{
+	libcerror_error_t *error      = NULL;
+	libexe_coff_header_t *coff_header = NULL;
+	uint8_t data[ sizeof( exe_coff_header_t ) ];
+	int result                    = 0;
+
+	memset(
+	 data,
+	 0,
+	 sizeof( data ) );
+
+	/* Test error cases
+	 */
+	result = libexe_coff_header_read_data(
+	          NULL,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_coff_header_read_data(
+	          (libexe_coff_header_t *) 0x12345678UL,
+	          NULL,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_coff_header_read_data(
+	          (libexe_coff_header_t *) 0x12345678UL,
+	          data,
+	          sizeof( data ) - 1,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libexe_coff_header_initialize(
+	          &coff_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "coff_header",
+	 coff_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	data[ 2 ]  = (uint8_t) 0x04;
+	data[ 3 ]  = (uint8_t) 0x00;
+
+	data[ 4 ]  = (uint8_t) 0x78;
+	data[ 5 ]  = (uint8_t) 0x56;
+	data[ 6 ]  = (uint8_t) 0x34;
+	data[ 7 ]  = (uint8_t) 0x12;
+
+	data[ 16 ] = (uint8_t) 0xe0;
+	data[ 17 ] = (uint8_t) 0x00;
+
+	result = libexe_coff_header_read_data(
+	          coff_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	EXE_TEST_ASSERT_EQUAL_UINT16(
+	 "coff_header->number_of_sections",
+	 coff_header->number_of_sections,
+	 4 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "coff_header->creation_time",
+	 coff_header->creation_time,
+	 0x12345678 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT16(
+	 "coff_header->optional_header_size",
+	 coff_header->optional_header_size,
+	 0xe0 );
+
+	/* Clean up
+	 */
+	result = libexe_coff_header_free(
+	          &coff_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "coff_header",
+	 coff_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( coff_header != NULL )
+	{
+		libexe_coff_header_free(
+		 &coff_header,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
 /* The main program
@@ -299,7 +474,9 @@ int main(
 	 "libexe_coff_header_free",
 	 exe_test_coff_header_free );
 
-	/* TODO: add tests for libexe_coff_header_read_data */
+	EXE_TEST_RUN(
+	 "libexe_coff_header_read_data",
+	 exe_test_coff_header_read_data );
 
 	/* TODO: add tests for libexe_coff_header_read_file_io_handle */
 

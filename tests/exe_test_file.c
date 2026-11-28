@@ -1780,6 +1780,580 @@ on_error:
 	return( 0 );
 }
 
+#if defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT )
+
+/* Test the libexe_file_open_read function using a new file on an open source
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_file_open_read(
+     libbfio_handle_t *file_io_handle )
+{
+	libcerror_error_t *error = NULL;
+	libexe_file_t *file      = NULL;
+	int number_of_sections   = 0;
+	int result               = 0;
+
+	if( file_io_handle == NULL )
+	{
+		libcerror_error_set(
+		 &error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "Invalid file IO handle." );
+
+		return( -1 );
+	}
+	/* Test error cases
+	 */
+	result = libexe_file_open_read(
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = libexe_file_initialize(
+	          &file,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "file",
+	 file );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_file_open_read(
+	          (libexe_internal_file_t *) file,
+	          file_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_file_get_number_of_sections(
+	          file,
+	          &number_of_sections,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_GREATER_THAN_INT(
+	 "number_of_sections",
+	 number_of_sections,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libexe_file_free(
+	          &file,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "file",
+	 file );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file != NULL )
+	{
+		libexe_file_free(
+		 &file,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Test the libexe_file_get_offset_by_relative_virtual_address function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_file_get_offset_by_relative_virtual_address(
+     libexe_file_t *file )
+{
+	libcerror_error_t *error = NULL;
+	libexe_section_t *section = NULL;
+	off64_t offset                 = 0;
+	uint32_t virtual_address       = 0;
+	int result                     = 0;
+
+	if( file == NULL )
+	{
+		libcerror_error_set(
+		 &error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "Invalid file." );
+
+		return( -1 );
+	}
+	/* Test error cases
+	 */
+	result = libexe_file_get_offset_by_relative_virtual_address(
+	          NULL,
+	          (uint32_t) 0,
+	          &offset,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_file_get_offset_by_relative_virtual_address(
+	          (libexe_internal_file_t *) file,
+	          (uint32_t) 0,
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = libexe_file_get_section_by_index(
+	          file,
+	          0,
+	          &section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "section",
+	 section );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_get_virtual_address(
+	          section,
+	          &virtual_address,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_GREATER_THAN_INT(
+	 "virtual_address",
+	 (int) virtual_address,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	offset = 0;
+
+	result = libexe_file_get_offset_by_relative_virtual_address(
+	          (libexe_internal_file_t *) file,
+	          virtual_address,
+	          &offset,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_GREATER_THAN_INT(
+	 "offset",
+	 (int) offset,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	offset = (off64_t) 12345;
+
+	result = libexe_file_get_offset_by_relative_virtual_address(
+	          (libexe_internal_file_t *) file,
+	          (uint32_t) 0xffffffff,
+	          &offset,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "offset",
+	 (int) offset,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libexe_section_free(
+	          &section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "section",
+	 section );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( section != NULL )
+	{
+		libexe_section_free(
+		 &section,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
+
+/* Test the libexe_file_get_section_by_name function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_file_get_section_by_name(
+     libexe_file_t *file )
+{
+	libcerror_error_t *error = NULL;
+	libexe_section_t *section  = NULL;
+	libexe_section_t *section2 = NULL;
+	char name[ 16 ];
+	size_t name_size              = 0;
+	size_t string_length          = 0;
+	int result                    = 0;
+
+	if( file == NULL )
+	{
+		libcerror_error_set(
+		 &error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "Invalid file." );
+
+		return( -1 );
+	}
+	/* Test error cases
+	 */
+	result = libexe_file_get_section_by_name(
+	          NULL,
+	          "name",
+	          (size_t) 4,
+	          &section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_file_get_section_by_name(
+	          file,
+	          NULL,
+	          (size_t) 4,
+	          &section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_file_get_section_by_name(
+	          file,
+	          "name",
+	          (size_t) -1,
+	          &section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_file_get_section_by_name(
+	          file,
+	          "name",
+	          (size_t) 4,
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = libexe_file_get_section_by_index(
+	          file,
+	          0,
+	          &section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "section",
+	 section );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_get_name_size(
+	          section,
+	          &name_size,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_GREATER_THAN_INT(
+	 "name_size",
+	 (int) name_size,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_get_name(
+	          section,
+	          name,
+	          (size_t) 16,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	string_length = narrow_string_length(
+	                    name );
+
+	EXE_TEST_ASSERT_GREATER_THAN_INT(
+	 "string_length",
+	 (int) string_length,
+	 0 );
+
+	result = libexe_file_get_section_by_name(
+	          file,
+	          name,
+	          string_length,
+	          &section2,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "section2",
+	 section2 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_free(
+	          &section2,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "section2",
+	 section2 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test a section name that does not exist
+	 */
+	result = libexe_file_get_section_by_name(
+	          file,
+	          "NOTFOUND",
+	          (size_t) 8,
+	          &section2,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libexe_section_free(
+	          &section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "section",
+	 section );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( section != NULL )
+	{
+		libexe_section_free(
+		 &section,
+		 NULL );
+	}
+	if( section2 != NULL )
+	{
+		libexe_section_free(
+		 &section2,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1952,7 +2526,10 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT )
 
-		/* TODO: add tests for libexe_file_open_read */
+		EXE_TEST_RUN_WITH_ARGS(
+		 "libexe_file_open_read",
+		 exe_test_file_open_read,
+		 file_io_handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
@@ -1968,7 +2545,10 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT )
 
-		/* TODO: add tests for libexe_file_get_offset_by_relative_virtual_address */
+		EXE_TEST_RUN_WITH_ARGS(
+		 "libexe_file_get_offset_by_relative_virtual_address",
+		 exe_test_file_get_offset_by_relative_virtual_address,
+		 file );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
@@ -1987,7 +2567,10 @@ int main(
 		 exe_test_file_get_section_by_index,
 		 file );
 
-		/* TODO: add tests for libexe_file_get_section_by_name */
+		EXE_TEST_RUN_WITH_ARGS(
+		 "libexe_file_get_section_by_name",
+		 exe_test_file_get_section_by_name,
+		 file );
 
 		/* Clean up
 		 */

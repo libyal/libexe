@@ -29,6 +29,10 @@
 #include <io.h>
 #endif
 
+#if defined( HAVE_STRING_H ) || defined( WINAPI )
+#include <string.h>
+#endif
+
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
@@ -72,6 +76,234 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the exetools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_tools_output_copyright_fprint(
+     void )
+{
+	char line[ 128 ];
+	int content_found = 0;
+	FILE *stream      = NULL;
+
+	/* Test regular cases
+	 */
+	stream = fopen(
+	          "exe_test_tools_output.tmp",
+	          "w+" );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	exetools_output_copyright_fprint(
+	 stream );
+
+	fseek(
+	 stream,
+	 0,
+	 SEEK_SET );
+
+	while( fgets(
+	         line,
+	         (size_t) 128,
+	         stream ) != NULL )
+	{
+		if( strstr(
+		         line,
+		         "Copyright" ) != NULL )
+		{
+			content_found = 1;
+		}
+	}
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	remove(
+	 "exe_test_tools_output.tmp" );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "content_found",
+	 content_found,
+	 1 );
+
+	/* Test error cases
+	 */
+	exetools_output_copyright_fprint(
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+
+		remove(
+		 "exe_test_tools_output.tmp" );
+	}
+	return( 0 );
+}
+
+/* Tests the exetools_output_version_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_tools_output_version_fprint(
+     void )
+{
+	char line[ 128 ];
+	int content_found = 0;
+	FILE *stream      = NULL;
+
+	/* Test regular cases
+	 */
+	stream = fopen(
+	          "exe_test_tools_output.tmp",
+	          "w+" );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	exetools_output_version_fprint(
+	 stream,
+	 "exe_test_tools_output" );
+
+	fseek(
+	 stream,
+	 0,
+	 SEEK_SET );
+
+	while( fgets(
+	         line,
+	         (size_t) 128,
+	         stream ) != NULL )
+	{
+		if( strstr(
+		         line,
+		         "exe_test_tools_output" ) != NULL )
+		{
+			content_found = 1;
+		}
+	}
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	remove(
+	 "exe_test_tools_output.tmp" );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "content_found",
+	 content_found,
+	 1 );
+
+	/* Test error cases
+	 */
+	exetools_output_version_fprint(
+	 NULL,
+	 "exe_test_tools_output" );
+
+	exetools_output_version_fprint(
+	 stdout,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+
+		remove(
+		 "exe_test_tools_output.tmp" );
+	}
+	return( 0 );
+}
+
+/* Tests the exetools_output_version_detailed_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_tools_output_version_detailed_fprint(
+     void )
+{
+	char line[ 128 ];
+	int content_found = 0;
+	FILE *stream      = NULL;
+
+	/* Test regular cases
+	 */
+	stream = fopen(
+	          "exe_test_tools_output.tmp",
+	          "w+" );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	exetools_output_version_detailed_fprint(
+	 stream,
+	 "exe_test_tools_output" );
+
+	fseek(
+	 stream,
+	 0,
+	 SEEK_SET );
+
+	while( fgets(
+	         line,
+	         (size_t) 128,
+	         stream ) != NULL )
+	{
+		if( strstr(
+		         line,
+		         "libexe" ) != NULL )
+		{
+			content_found = 1;
+		}
+	}
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	remove(
+	 "exe_test_tools_output.tmp" );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "content_found",
+	 content_found,
+	 1 );
+
+	/* Test error cases
+	 */
+	exetools_output_version_detailed_fprint(
+	 NULL,
+	 "exe_test_tools_output" );
+
+	exetools_output_version_detailed_fprint(
+	 stdout,
+	 NULL );
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+
+		remove(
+		 "exe_test_tools_output.tmp" );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -91,11 +323,17 @@ int main(
 	 "exetools_output_initialize",
 	 exe_test_tools_output_initialize )
 
-	/* TODO add tests for exetools_output_copyright_fprint */
+	EXE_TEST_RUN(
+	 "exetools_output_copyright_fprint",
+	 exe_test_tools_output_copyright_fprint )
 
-	/* TODO add tests for exetools_output_version_fprint */
+	EXE_TEST_RUN(
+	 "exetools_output_version_fprint",
+	 exe_test_tools_output_version_fprint )
 
-	/* TODO add tests for exetools_output_version_detailed_fprint */
+	EXE_TEST_RUN(
+	 "exetools_output_version_detailed_fprint",
+	 exe_test_tools_output_version_detailed_fprint )
 
 	return( EXIT_SUCCESS );
 

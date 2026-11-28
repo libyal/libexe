@@ -27,6 +27,10 @@
 #include <stdlib.h>
 #endif
 
+#if defined( HAVE_STRING_H ) || defined( WINAPI )
+#include <string.h>
+#endif
+
 #include "exe_test_functions.h"
 #include "exe_test_libbfio.h"
 #include "exe_test_libcerror.h"
@@ -35,6 +39,7 @@
 #include "exe_test_memory.h"
 #include "exe_test_unused.h"
 
+#include "../libexe/exe_file_header.h"
 #include "../libexe/libexe_coff_optional_header.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT )
@@ -272,6 +277,268 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libexe_coff_optional_header_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_coff_optional_header_read_data(
+     void )
+{
+	libcerror_error_t *error              = NULL;
+	libexe_coff_optional_header_t *coff_optional_header = NULL;
+	uint8_t data[ sizeof( exe_coff_optional_header_t ) + sizeof( exe_coff_optional_header_pe32_t ) + 17 * 8 ];
+	size_t number_of_entries_offset       = sizeof( exe_coff_optional_header_t ) + ( sizeof( exe_coff_optional_header_pe32_t ) - 4 );
+	size_t data_directories_offset        = sizeof( exe_coff_optional_header_t ) + sizeof( exe_coff_optional_header_pe32_t );
+	int result                            = 0;
+
+	memset(
+	 data,
+	 0,
+	 sizeof( data ) );
+
+	/* Test error cases
+	 */
+	result = libexe_coff_optional_header_read_data(
+	          NULL,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_coff_optional_header_read_data(
+	          (libexe_coff_optional_header_t *) 0x12345678UL,
+	          NULL,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_coff_optional_header_read_data(
+	          (libexe_coff_optional_header_t *) 0x12345678UL,
+	          data,
+	          sizeof( exe_coff_optional_header_t ) - 1,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libexe_coff_optional_header_initialize(
+	          &coff_optional_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "coff_optional_header",
+	 coff_optional_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with invalid signature
+	 */
+	result = libexe_coff_optional_header_read_data(
+	          coff_optional_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	data[ 0 ] = (uint8_t) 0x0b;
+	data[ 1 ] = (uint8_t) 0x01;
+
+	/* Data directory 0: export table
+	 */
+	data[ data_directories_offset + 0 ] = (uint8_t) 0x78;
+	data[ data_directories_offset + 1 ] = (uint8_t) 0x56;
+	data[ data_directories_offset + 2 ] = (uint8_t) 0x34;
+	data[ data_directories_offset + 3 ] = (uint8_t) 0x12;
+
+	data[ data_directories_offset + 4 ] = (uint8_t) 0x00;
+	data[ data_directories_offset + 5 ] = (uint8_t) 0x10;
+	data[ data_directories_offset + 6 ] = (uint8_t) 0x00;
+	data[ data_directories_offset + 7 ] = (uint8_t) 0x00;
+
+	/* Data directory 1: import table
+	 */
+	data[ data_directories_offset + 8 ]  = (uint8_t) 0x21;
+	data[ data_directories_offset + 9 ]  = (uint8_t) 0x43;
+	data[ data_directories_offset + 10 ] = (uint8_t) 0x65;
+	data[ data_directories_offset + 11 ] = (uint8_t) 0x87;
+
+	data[ data_directories_offset + 12 ] = (uint8_t) 0x00;
+	data[ data_directories_offset + 13 ] = (uint8_t) 0x00;
+	data[ data_directories_offset + 14 ] = (uint8_t) 0x02;
+	data[ data_directories_offset + 15 ] = (uint8_t) 0x00;
+
+	data[ number_of_entries_offset + 0 ] = (uint8_t) 0x02;
+	data[ number_of_entries_offset + 1 ] = (uint8_t) 0x00;
+	data[ number_of_entries_offset + 2 ] = (uint8_t) 0x00;
+	data[ number_of_entries_offset + 3 ] = (uint8_t) 0x00;
+
+	result = libexe_coff_optional_header_read_data(
+	          coff_optional_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ EXPORT_TABLE ].virtual_address",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_EXPORT_TABLE ].virtual_address,
+	 0x12345678 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ EXPORT_TABLE ].size",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_EXPORT_TABLE ].size,
+	 0x1000 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ IMPORT_TABLE ].virtual_address",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_IMPORT_TABLE ].virtual_address,
+	 0x87654321 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ IMPORT_TABLE ].size",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_IMPORT_TABLE ].size,
+	 0x20000 );
+
+	/* Test error case with number of data directory entries out of bounds
+	 */
+	data[ number_of_entries_offset + 0 ] = (uint8_t) 0x11;
+
+	result = libexe_coff_optional_header_read_data(
+	          coff_optional_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case with data too small to hold the data directory entries
+	 */
+	data[ number_of_entries_offset + 0 ] = (uint8_t) 0x02;
+
+	result = libexe_coff_optional_header_read_data(
+	          coff_optional_header,
+	          data,
+	          data_directories_offset + 8,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libexe_coff_optional_header_free(
+	          &coff_optional_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "coff_optional_header",
+	 coff_optional_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( coff_optional_header != NULL )
+	{
+		libexe_coff_optional_header_free(
+		 &coff_optional_header,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
 /* The main program
@@ -299,7 +566,9 @@ int main(
 	 "libexe_coff_optional_header_free",
 	 exe_test_coff_optional_header_free );
 
-	/* TODO: add tests for libexe_coff_optional_header_read_data */
+	EXE_TEST_RUN(
+	 "libexe_coff_optional_header_read_data",
+	 exe_test_coff_optional_header_read_data );
 
 	/* TODO: add tests for libexe_coff_optional_header_read_file_io_handle */
 

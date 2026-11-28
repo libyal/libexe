@@ -167,6 +167,8 @@ exe_test_import_table_LDADD = \
 
 exe_test_io_handle_SOURCES = \
 	exe_test_io_handle.c \
+	exe_test_getopt.c exe_test_getopt.h \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -174,8 +176,18 @@ exe_test_io_handle_SOURCES = \
 	exe_test_unused.h
 
 exe_test_io_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libexe/libexe.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 exe_test_le_header_SOURCES = \
 	exe_test_le_header.c \
@@ -225,6 +237,8 @@ exe_test_notify_LDADD = \
 	@LIBCERROR_LIBADD@
 
 exe_test_section_SOURCES = \
+	exe_test_getopt.c exe_test_getopt.h \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -233,8 +247,18 @@ exe_test_section_SOURCES = \
 	exe_test_unused.h
 
 exe_test_section_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libexe/libexe.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 exe_test_section_descriptor_SOURCES = \
 	exe_test_libcerror.h \
@@ -249,6 +273,8 @@ exe_test_section_descriptor_LDADD = \
 	@LIBCERROR_LIBADD@
 
 exe_test_section_io_handle_SOURCES = \
+	exe_test_getopt.c exe_test_getopt.h \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -257,8 +283,18 @@ exe_test_section_io_handle_SOURCES = \
 	exe_test_unused.h
 
 exe_test_section_io_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libexe/libexe.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 exe_test_support_SOURCES = \
 	exe_test_functions.c exe_test_functions.h \

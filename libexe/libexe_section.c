@@ -495,7 +495,7 @@ int libexe_section_get_utf16_name_size(
 
 		return( -1 );
 	}
-	return( -1 );
+	return( 1 );
 }
 
 /* Retrieves the UTF-16 formatted name

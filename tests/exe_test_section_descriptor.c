@@ -281,6 +281,25 @@ int exe_test_section_descriptor_get_data_size(
 	size64_t data_size                              = 0;
 	int result                                      = 0;
 
+	/* Test error cases
+	 */
+	result = libexe_section_descriptor_get_data_size(
+	          NULL,
+	          &data_size,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Initialize test
 	 */
 	result = libexe_section_descriptor_initialize(
@@ -295,6 +314,21 @@ int exe_test_section_descriptor_get_data_size(
 	EXE_TEST_ASSERT_IS_NOT_NULL(
 	 "section_descriptor",
 	 section_descriptor );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_descriptor_set_data_range(
+	          section_descriptor,
+	          0x12345678,
+	          0x89abcdef,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	EXE_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -316,24 +350,10 @@ int exe_test_section_descriptor_get_data_size(
 	 "error",
 	 error );
 
-	/* Test error cases
-	 */
-	result = libexe_section_descriptor_get_data_size(
-	          NULL,
-	          &data_size,
-	          &error );
-
-	EXE_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	EXE_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
+	EXE_TEST_ASSERT_EQUAL_UINT64(
+	 "data_size",
+	 (uint64_t) data_size,
+	 (uint64_t) 0x89abcdef );
 
 	result = libexe_section_descriptor_get_data_size(
 	          section_descriptor,
@@ -351,6 +371,237 @@ int exe_test_section_descriptor_get_data_size(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Clean up
+	 */
+	result = libexe_section_descriptor_free(
+	          &section_descriptor,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "section_descriptor",
+	 section_descriptor );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( section_descriptor != NULL )
+	{
+		libexe_section_descriptor_free(
+		 &section_descriptor,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_descriptor_set_data_range function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_descriptor_set_data_range(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_descriptor_t *section_descriptor = NULL;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_descriptor_set_data_range(
+	          NULL,
+	          0,
+	          0,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libexe_section_descriptor_initialize(
+	          &section_descriptor,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "section_descriptor",
+	 section_descriptor );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libexe_section_descriptor_set_data_range(
+	          section_descriptor,
+	          0x12345678,
+	          0x89abcdef,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libexe_section_descriptor_free(
+	          &section_descriptor,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "section_descriptor",
+	 section_descriptor );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( section_descriptor != NULL )
+	{
+		libexe_section_descriptor_free(
+		 &section_descriptor,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_descriptor_get_data_range function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_descriptor_get_data_range(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_descriptor_t *section_descriptor = NULL;
+	off64_t data_offset                       = 0;
+	size64_t data_size                        = 0;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_descriptor_get_data_range(
+	          NULL,
+	          &data_offset,
+	          &data_size,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libexe_section_descriptor_initialize(
+	          &section_descriptor,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "section_descriptor",
+	 section_descriptor );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_descriptor_set_data_range(
+	          section_descriptor,
+	          0x12345678,
+	          0x89abcdef,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libexe_section_descriptor_get_data_range(
+	          section_descriptor,
+	          &data_offset,
+	          &data_size,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	EXE_TEST_ASSERT_EQUAL_INT64(
+	 "data_offset",
+	 (int64_t) data_offset,
+	 (int64_t) 0x12345678 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT64(
+	 "data_size",
+	 (uint64_t) data_size,
+	 (uint64_t) 0x89abcdef );
 
 	/* Clean up
 	 */
@@ -415,15 +666,17 @@ int main(
 	 "libexe_section_descriptor_free",
 	 exe_test_section_descriptor_free );
 
-/* TODO implement
+	EXE_TEST_RUN(
+	 "libexe_section_descriptor_set_data_range",
+	 exe_test_section_descriptor_set_data_range );
+
+	EXE_TEST_RUN(
+	 "libexe_section_descriptor_get_data_range",
+	 exe_test_section_descriptor_get_data_range );
+
 	EXE_TEST_RUN(
 	 "libexe_section_descriptor_get_data_size",
 	 exe_test_section_descriptor_get_data_size );
-*/
-
-	/* TODO: add tests for libexe_section_descriptor_get_data_range */
-
-	/* TODO: add tests for libexe_section_descriptor_set_data_range */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 

@@ -27,12 +27,17 @@
 #include <stdlib.h>
 #endif
 
+#if defined( HAVE_STRING_H ) || defined( WINAPI )
+#include <string.h>
+#endif
+
 #include "exe_test_libcerror.h"
 #include "exe_test_libexe.h"
 #include "exe_test_macros.h"
 #include "exe_test_memory.h"
 #include "exe_test_unused.h"
 
+#include "../libexe/exe_mz_header.h"
 #include "../libexe/libexe_mz_header.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT )
@@ -270,6 +275,220 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libexe_mz_header_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_mz_header_read_data(
+     void )
+{
+	libcerror_error_t *error      = NULL;
+	libexe_mz_header_t *mz_header = NULL;
+	uint8_t data[ sizeof( exe_mz_header_t ) ];
+	int result                    = 0;
+
+	memset(
+	 data,
+	 0,
+	 sizeof( data ) );
+
+	/* Test error cases
+	 */
+	result = libexe_mz_header_read_data(
+	          NULL,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_mz_header_read_data(
+	          (libexe_mz_header_t *) 0x12345678UL,
+	          NULL,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_mz_header_read_data(
+	          (libexe_mz_header_t *) 0x12345678UL,
+	          data,
+	          sizeof( data ) - 1,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libexe_mz_header_initialize(
+	          &mz_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "mz_header",
+	 mz_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with invalid signature
+	 */
+	result = libexe_mz_header_read_data(
+	          mz_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	memset(
+	 data,
+	 0,
+	 sizeof( data ) );
+
+	data[ 0 ] = 'M';
+	data[ 1 ] = 'Z';
+
+	/* Test regular case with relocation table offset less than 0x40
+	 * in which case the extended header offset is not read
+	 */
+	data[ 24 ] = (uint8_t) 0x3f;
+	data[ 25 ] = (uint8_t) 0x00;
+
+	result = libexe_mz_header_read_data(
+	          mz_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "mz_header->extended_header_offset",
+	 mz_header->extended_header_offset,
+	 0 );
+
+	/* Test regular case with relocation table offset greater than or equal to 0x40
+	 * in which case the extended header offset is read
+	 */
+	data[ 24 ]  = (uint8_t) 0x40;
+	data[ 25 ]  = (uint8_t) 0x00;
+
+	data[ 60 ]  = (uint8_t) 0x78;
+	data[ 61 ]  = (uint8_t) 0x56;
+	data[ 62 ]  = (uint8_t) 0x34;
+	data[ 63 ]  = (uint8_t) 0x12;
+
+	result = libexe_mz_header_read_data(
+	          mz_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "mz_header->extended_header_offset",
+	 mz_header->extended_header_offset,
+	 0x12345678 );
+
+	/* Clean up
+	 */
+	result = libexe_mz_header_free(
+	          &mz_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "mz_header",
+	 mz_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( mz_header != NULL )
+	{
+		libexe_mz_header_free(
+		 &mz_header,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
 /* The main program
@@ -297,7 +516,9 @@ int main(
 	 "libexe_mz_header_free",
 	 exe_test_mz_header_free );
 
-	/* TODO: add tests for libexe_mz_header_read_data */
+	EXE_TEST_RUN(
+	 "libexe_mz_header_read_data",
+	 exe_test_mz_header_read_data );
 
 	/* TODO: add tests for libexe_mz_header_read_file_io_handle */
 

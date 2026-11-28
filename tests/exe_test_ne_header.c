@@ -27,12 +27,17 @@
 #include <stdlib.h>
 #endif
 
+#if defined( HAVE_STRING_H ) || defined( WINAPI )
+#include <string.h>
+#endif
+
 #include "exe_test_libcerror.h"
 #include "exe_test_libexe.h"
 #include "exe_test_macros.h"
 #include "exe_test_memory.h"
 #include "exe_test_unused.h"
 
+#include "../libexe/exe_ne_header.h"
 #include "../libexe/libexe_ne_header.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT )
@@ -270,6 +275,173 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libexe_ne_header_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_ne_header_read_data(
+     void )
+{
+	libcerror_error_t *error   = NULL;
+	libexe_ne_header_t *ne_header = NULL;
+	uint8_t data[ sizeof( exe_ne_header_t ) ];
+	int result               = 0;
+
+	memset(
+	 data,
+	 0,
+	 sizeof( data ) );
+
+	/* Test error cases
+	 */
+	result = libexe_ne_header_read_data(
+	          NULL,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_ne_header_read_data(
+	          (libexe_ne_header_t *) 0x12345678UL,
+	          NULL,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_ne_header_read_data(
+	          (libexe_ne_header_t *) 0x12345678UL,
+	          data,
+	          sizeof( data ) - 1,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libexe_ne_header_initialize(
+	          &ne_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "ne_header",
+	 ne_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with invalid signature
+	 */
+	result = libexe_ne_header_read_data(
+	          ne_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	data[ 0 ] = 'N';
+	data[ 1 ] = 'E';
+
+	result = libexe_ne_header_read_data(
+	          ne_header,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libexe_ne_header_free(
+	          &ne_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "ne_header",
+	 ne_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( ne_header != NULL )
+	{
+		libexe_ne_header_free(
+		 &ne_header,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
 /* The main program
@@ -297,7 +469,9 @@ int main(
 	 "libexe_ne_header_free",
 	 exe_test_ne_header_free );
 
-	/* TODO: add tests for libexe_ne_header_read_data */
+	EXE_TEST_RUN(
+	 "libexe_ne_header_read_data",
+	 exe_test_ne_header_read_data );
 
 	/* TODO: add tests for libexe_ne_header_read_file_io_handle */
 
