@@ -487,7 +487,7 @@ int libexe_coff_optional_header_read_data(
 
 		data_offset += sizeof( exe_coff_optional_header_pe32_t );
 	}
-	else if( signature == LIBEXE_COFF_OPTIONAL_HEADER_SIGNATURE_PE32 )
+	else if( signature == LIBEXE_COFF_OPTIONAL_HEADER_SIGNATURE_PE32_PLUS )
 	{
 		if( sizeof( exe_coff_optional_header_pe32_plus_t ) > ( data_size - data_offset ) )
 		{
@@ -1158,17 +1158,6 @@ int libexe_coff_optional_header_read_file_io_handle(
 	static char *function = "libexe_coff_optional_header_read_file_io_handle";
 	ssize_t read_count    = 0;
 
-	if( optional_header_size == 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid optional header size value out of bounds.",
-		 function );
-
-		return( -1 );
-	}
 	if( optional_header_size == 0 )
 	{
 		libcerror_error_set(

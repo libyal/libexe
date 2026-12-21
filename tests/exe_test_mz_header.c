@@ -31,6 +31,7 @@
 #include <string.h>
 #endif
 
+#include "exe_test_libbfio.h"
 #include "exe_test_libcerror.h"
 #include "exe_test_libexe.h"
 #include "exe_test_macros.h"
@@ -489,6 +490,273 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libexe_mz_header_read_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_mz_header_read_file_io_handle(
+     void )
+{
+	libcerror_error_t *error         = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	libexe_mz_header_t *mz_header    = NULL;
+	uint8_t data[ sizeof( exe_mz_header_t ) ];
+	int result                       = 0;
+
+	memset(
+	 data,
+	 0,
+	 sizeof( data ) );
+
+	/* Test error cases
+	 */
+	result = libexe_mz_header_read_file_io_handle(
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Initialize test
+	 */
+	result = libexe_mz_header_initialize(
+	          &mz_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "mz_header",
+	 mz_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with invalid file IO handle
+	 */
+	result = libexe_mz_header_read_file_io_handle(
+	          mz_header,
+	          NULL,
+	          0,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	data[ 0 ] = 'M';
+	data[ 1 ] = 'Z';
+
+	data[ 24 ]  = (uint8_t) 0x40;
+	data[ 25 ]  = (uint8_t) 0x00;
+
+	data[ 60 ]  = (uint8_t) 0x78;
+	data[ 61 ]  = (uint8_t) 0x56;
+	data[ 62 ]  = (uint8_t) 0x34;
+	data[ 63 ]  = (uint8_t) 0x12;
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_open(
+	          file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with an invalid header and a valid file IO handle
+	 */
+	result = libexe_mz_header_read_file_io_handle(
+	          NULL,
+	          file_io_handle,
+	          (off64_t) 0,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_mz_header_read_file_io_handle(
+	          mz_header,
+	          file_io_handle,
+	          (off64_t) 0,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "mz_header->extended_header_offset",
+	 mz_header->extended_header_offset,
+	 0x12345678 );
+
+	/* Test error case with file offset beyond the end of the file
+	 */
+	result = libexe_mz_header_read_file_io_handle(
+	          mz_header,
+	          file_io_handle,
+	          (off64_t) sizeof( data ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libexe_mz_header_free(
+	          &mz_header,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "mz_header",
+	 mz_header );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_close(
+	          file_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( mz_header != NULL )
+	{
+		libexe_mz_header_free(
+		 &mz_header,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
 /* The main program
@@ -520,7 +788,9 @@ int main(
 	 "libexe_mz_header_read_data",
 	 exe_test_mz_header_read_data );
 
-	/* TODO: add tests for libexe_mz_header_read_file_io_handle */
+	EXE_TEST_RUN(
+	 "libexe_mz_header_read_file_io_handle",
+	 exe_test_mz_header_read_file_io_handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 

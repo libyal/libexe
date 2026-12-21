@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -1007,6 +1008,1207 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libexe_section_io_handle_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_initialize(
+     void )
+{
+	libcerror_error_t *error              = NULL;
+	libexe_section_io_handle_t *io_handle = NULL;
+	libexe_section_t *section              = NULL;
+	int result                            = 0;
+
+#if defined( HAVE_EXE_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 1;
+	int number_of_memset_fail_tests = 1;
+	int test_number                 = 0;
+#endif
+
+	/* Test regular cases
+	 */
+	section = (libexe_section_t *) 0x12345678UL;
+
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_initialize(
+	          NULL,
+	          section,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle = (libexe_section_io_handle_t *) 0x12345678UL;
+
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          section,
+	          &error );
+
+	io_handle = NULL;
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_EXE_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libexe_section_io_handle_initialize with malloc failing
+		 */
+		exe_test_malloc_attempts_before_fail = test_number;
+
+		result = libexe_section_io_handle_initialize(
+		          &io_handle,
+		          section,
+		          &error );
+
+		if( exe_test_malloc_attempts_before_fail != -1 )
+		{
+			exe_test_malloc_attempts_before_fail = -1;
+
+			if( io_handle != NULL )
+			{
+				libexe_section_io_handle_free(
+				 &io_handle,
+				 NULL );
+			}
+		}
+		else
+		{
+			EXE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			EXE_TEST_ASSERT_IS_NULL(
+			 "io_handle",
+			 io_handle );
+
+			EXE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libexe_section_io_handle_initialize with memset failing
+		 */
+		exe_test_memset_attempts_before_fail = test_number;
+
+		result = libexe_section_io_handle_initialize(
+		          &io_handle,
+		          section,
+		          &error );
+
+		if( exe_test_memset_attempts_before_fail != -1 )
+		{
+			exe_test_memset_attempts_before_fail = -1;
+
+			if( io_handle != NULL )
+			{
+				libexe_section_io_handle_free(
+				 &io_handle,
+				 NULL );
+			}
+		}
+		else
+		{
+			EXE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			EXE_TEST_ASSERT_IS_NULL(
+			 "io_handle",
+			 io_handle );
+
+			EXE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_EXE_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_clone function
+ * The function returns 1 if successful or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_clone(
+     void )
+{
+	libcerror_error_t *error                          = NULL;
+	libexe_section_io_handle_t *destination_io_handle = NULL;
+	libexe_section_io_handle_t *io_handle             = NULL;
+	int result                                        = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_clone(
+	          NULL,
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	destination_io_handle = (libexe_section_io_handle_t *) 0x12345678UL;
+
+	result = libexe_section_io_handle_clone(
+	          &destination_io_handle,
+	          NULL,
+	          &error );
+
+	destination_io_handle = NULL;
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_section_io_handle_clone(
+	          &destination_io_handle,
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "destination_io_handle",
+	 destination_io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          (libexe_section_t *) 0x12345678UL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_io_handle_clone(
+	          &destination_io_handle,
+	          io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_io_handle",
+	 destination_io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_io_handle_free(
+	          &destination_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "destination_io_handle",
+	 destination_io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( destination_io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &destination_io_handle,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_open function
+ * The function returns 1 if successful or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_open(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_open(
+	          NULL,
+	          LIBEXE_OPEN_READ,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_open(
+	          &null_io_handle,
+	          LIBEXE_OPEN_READ,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_close function
+ * The function returns 1 if successful or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_close(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_close(
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_close(
+	          &null_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case with an IO handle referencing a section but not open
+	 */
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          (libexe_section_t *) 0x12345678UL,
+	          NULL );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libexe_section_io_handle_close(
+	          io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          NULL );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_read function
+ * The function returns the number of bytes read or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_read(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	uint8_t buffer[ 2 ];
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	memset(
+	 buffer,
+	 0,
+	 sizeof( buffer ) );
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_read(
+	          NULL,
+	          buffer,
+	          sizeof( buffer ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_read(
+	          &null_io_handle,
+	          buffer,
+	          sizeof( buffer ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case with an IO handle referencing a section but not open
+	 */
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          (libexe_section_t *) 0x12345678UL,
+	          NULL );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libexe_section_io_handle_read(
+	          io_handle,
+	          buffer,
+	          sizeof( buffer ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          NULL );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_write function
+ * The function returns the number of bytes written or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_write(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	uint8_t buffer[ 2 ];
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	memset(
+	 buffer,
+	 0,
+	 sizeof( buffer ) );
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_write(
+	          NULL,
+	          buffer,
+	          sizeof( buffer ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_write(
+	          &null_io_handle,
+	          buffer,
+	          sizeof( buffer ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case with an IO handle referencing a section but not open
+	 */
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          (libexe_section_t *) 0x12345678UL,
+	          NULL );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libexe_section_io_handle_write(
+	          io_handle,
+	          buffer,
+	          sizeof( buffer ),
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          NULL );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_seek_offset function
+ * The function returns the offset if seek is successful or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_seek_offset(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_seek_offset(
+	          NULL,
+	          (off64_t) 0,
+	          SEEK_SET,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_seek_offset(
+	          &null_io_handle,
+	          (off64_t) 0,
+	          SEEK_SET,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case with an IO handle referencing a section but not open
+	 */
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          (libexe_section_t *) 0x12345678UL,
+	          NULL );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libexe_section_io_handle_seek_offset(
+	          io_handle,
+	          (off64_t) 0,
+	          SEEK_SET,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          NULL );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_exists function
+ * The function returns 1 if the section exists, 0 if not or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_exists(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_exists(
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_exists(
+	          &null_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with an IO handle referencing a section but not open
+	 */
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          (libexe_section_t *) 0x12345678UL,
+	          NULL );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libexe_section_io_handle_exists(
+	          io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          NULL );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_is_open function
+ * The function returns 1 if the section is open, 0 if not or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_is_open(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_is_open(
+	          NULL,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_is_open(
+	          &null_io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case with an IO handle referencing a section but not open
+	 */
+	result = libexe_section_io_handle_initialize(
+	          &io_handle,
+	          (libexe_section_t *) 0x12345678UL,
+	          NULL );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libexe_section_io_handle_is_open(
+	          io_handle,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	EXE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libexe_section_io_handle_free(
+	          &io_handle,
+	          NULL );
+
+	if( result != 1 )
+	{
+		goto on_error;
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libexe_section_io_handle_get_size function
+ * The function returns 1 if successful or -1 on error
+ * Returns 1 if successful or 0 if not
+ */
+int exe_test_section_io_handle_get_size(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libexe_section_io_handle_t *io_handle     = NULL;
+	size64_t size                             = 0;
+	libexe_section_io_handle_t null_io_handle;
+	int result                                = 0;
+
+	/* Test error cases
+	 */
+	result = libexe_section_io_handle_get_size(
+	          NULL,
+	          &size,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( memory_set(
+	     &null_io_handle,
+	     0,
+	     sizeof( libexe_section_io_handle_t ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libexe_section_io_handle_get_size(
+	          &null_io_handle,
+	          &size,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( io_handle != NULL )
+	{
+		libexe_section_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEXE_DLL_IMPORT ) */
 
 /* The main program
@@ -1050,8 +2252,48 @@ int main(
 	}
 
 	EXE_TEST_RUN(
+	 "libexe_section_io_handle_initialize",
+	 exe_test_section_io_handle_initialize );
+
+	EXE_TEST_RUN(
 	 "libexe_section_io_handle_free",
 	 exe_test_section_io_handle_free );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_clone",
+	 exe_test_section_io_handle_clone );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_open",
+	 exe_test_section_io_handle_open );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_close",
+	 exe_test_section_io_handle_close );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_read",
+	 exe_test_section_io_handle_read );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_write",
+	 exe_test_section_io_handle_write );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_seek_offset",
+	 exe_test_section_io_handle_seek_offset );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_exists",
+	 exe_test_section_io_handle_exists );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_is_open",
+	 exe_test_section_io_handle_is_open );
+
+	EXE_TEST_RUN(
+	 "libexe_section_io_handle_get_size",
+	 exe_test_section_io_handle_get_size );
 
 	if( source != NULL )
 	{

@@ -245,7 +245,7 @@ void file_fuzzer_fuzz_section(
 	          section,
 	          &section_file_io_handle,
 	          NULL );
-       
+
 	if( ( result == 1 )
 	 && ( section_file_io_handle != NULL ) )
 	{

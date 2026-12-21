@@ -38,6 +38,7 @@ check_PROGRAMS = \
 	exe_test_coff_header \
 	exe_test_coff_optional_header \
 	exe_test_data_directory_descriptor \
+	exe_test_debug \
 	exe_test_debug_data \
 	exe_test_error \
 	exe_test_export_table \
@@ -52,12 +53,14 @@ check_PROGRAMS = \
 	exe_test_section_descriptor \
 	exe_test_section_io_handle \
 	exe_test_support \
+	exe_test_tools_getopt \
 	exe_test_tools_info_handle \
 	exe_test_tools_output \
 	exe_test_tools_signal
 
 exe_test_coff_header_SOURCES = \
 	exe_test_coff_header.c \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -65,11 +68,13 @@ exe_test_coff_header_SOURCES = \
 	exe_test_unused.h
 
 exe_test_coff_header_LDADD = \
+	@LIBBFIO_LIBADD@ \
 	../libexe/libexe.la \
 	@LIBCERROR_LIBADD@
 
 exe_test_coff_optional_header_SOURCES = \
 	exe_test_coff_optional_header.c \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -77,6 +82,7 @@ exe_test_coff_optional_header_SOURCES = \
 	exe_test_unused.h
 
 exe_test_coff_optional_header_LDADD = \
+	@LIBBFIO_LIBADD@ \
 	../libexe/libexe.la \
 	@LIBCERROR_LIBADD@
 
@@ -89,6 +95,16 @@ exe_test_data_directory_descriptor_SOURCES = \
 	exe_test_unused.h
 
 exe_test_data_directory_descriptor_LDADD = \
+	../libexe/libexe.la \
+	@LIBCERROR_LIBADD@
+
+exe_test_debug_SOURCES = \
+	exe_test_debug.c \
+	exe_test_libcerror.h \
+	exe_test_macros.h \
+	exe_test_unused.h
+
+exe_test_debug_LDADD = \
 	../libexe/libexe.la \
 	@LIBCERROR_LIBADD@
 
@@ -191,6 +207,7 @@ exe_test_io_handle_LDADD = \
 
 exe_test_le_header_SOURCES = \
 	exe_test_le_header.c \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -198,10 +215,12 @@ exe_test_le_header_SOURCES = \
 	exe_test_unused.h
 
 exe_test_le_header_LDADD = \
+	@LIBBFIO_LIBADD@ \
 	../libexe/libexe.la \
 	@LIBCERROR_LIBADD@
 
 exe_test_mz_header_SOURCES = \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -210,10 +229,12 @@ exe_test_mz_header_SOURCES = \
 	exe_test_unused.h
 
 exe_test_mz_header_LDADD = \
+	@LIBBFIO_LIBADD@ \
 	../libexe/libexe.la \
 	@LIBCERROR_LIBADD@
 
 exe_test_ne_header_SOURCES = \
+	exe_test_libbfio.h \
 	exe_test_libcerror.h \
 	exe_test_libexe.h \
 	exe_test_macros.h \
@@ -222,6 +243,7 @@ exe_test_ne_header_SOURCES = \
 	exe_test_unused.h
 
 exe_test_ne_header_LDADD = \
+	@LIBBFIO_LIBADD@ \
 	../libexe/libexe.la \
 	@LIBCERROR_LIBADD@
 
@@ -322,9 +344,19 @@ exe_test_support_LDADD = \
 	../libexe/libexe.la \
 	@LIBCERROR_LIBADD@
 
+exe_test_tools_getopt_SOURCES = \
+	../exetools/exetools_getopt.c ../exetools/exetools_getopt.h \
+	exe_test_macros.h \
+	exe_test_tools_getopt.c \
+	exe_test_unused.h
+
+exe_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@
+
 exe_test_tools_info_handle_SOURCES = \
 	../exetools/info_handle.c ../exetools/info_handle.h \
 	exe_test_libcerror.h \
+	exe_test_libclocale.h \
 	exe_test_macros.h \
 	exe_test_memory.c exe_test_memory.h \
 	exe_test_tools_info_handle.c \

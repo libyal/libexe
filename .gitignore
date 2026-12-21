@@ -140,6 +140,7 @@ stamp-h[1-9]
 /tests/exe_test_coff_header
 /tests/exe_test_coff_optional_header
 /tests/exe_test_data_directory_descriptor
+/tests/exe_test_debug
 /tests/exe_test_debug_data
 /tests/exe_test_error
 /tests/exe_test_export_table
@@ -154,6 +155,7 @@ stamp-h[1-9]
 /tests/exe_test_section_descriptor
 /tests/exe_test_section_io_handle
 /tests/exe_test_support
+/tests/exe_test_tools_getopt
 /tests/exe_test_tools_info_handle
 /tests/exe_test_tools_output
 /tests/exe_test_tools_signal

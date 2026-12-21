@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [coff_header coff_optional_header data_directory_descriptor debug_data error export_table import_table le_header mz_header ne_header notify section_descriptor])
+  [coff_header coff_optional_header data_directory_descriptor debug debug_data error export_table import_table le_header mz_header ne_header notify section_descriptor])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],

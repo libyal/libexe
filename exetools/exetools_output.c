@@ -127,10 +127,10 @@ void exetools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBEXE_VERSION_STRING );
 }
 
@@ -148,10 +148,10 @@ void exetools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libexe %s",
-         program,
+	 program,
 	 LIBEXE_VERSION_STRING,
 	 LIBEXE_VERSION_STRING );
 
@@ -165,7 +165,7 @@ void exetools_output_version_detailed_fprint(
 	 ", libbfio %s",
 	 LIBBFIO_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

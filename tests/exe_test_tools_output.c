@@ -65,6 +65,24 @@ int exe_test_tools_output_initialize(
 	 "error",
 	 error );
 
+	/* Test error case with an unsupported standard IO mode
+	 */
+	result = exetools_output_initialize(
+	          1234,
+	          &error );
+
+	EXE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EXE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
