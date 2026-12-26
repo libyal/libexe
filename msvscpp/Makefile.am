@@ -2,6 +2,7 @@ MSVSCPP_FILES = \
 	exe_test_coff_header/exe_test_coff_header.vcproj \
 	exe_test_coff_optional_header/exe_test_coff_optional_header.vcproj \
 	exe_test_data_directory_descriptor/exe_test_data_directory_descriptor.vcproj \
+	exe_test_debug/exe_test_debug.vcproj \
 	exe_test_debug_data/exe_test_debug_data.vcproj \
 	exe_test_error/exe_test_error.vcproj \
 	exe_test_export_table/exe_test_export_table.vcproj \
@@ -16,6 +17,7 @@ MSVSCPP_FILES = \
 	exe_test_section_descriptor/exe_test_section_descriptor.vcproj \
 	exe_test_section_io_handle/exe_test_section_io_handle.vcproj \
 	exe_test_support/exe_test_support.vcproj \
+	exe_test_tools_getopt/exe_test_tools_getopt.vcproj \
 	exe_test_tools_info_handle/exe_test_tools_info_handle.vcproj \
 	exe_test_tools_output/exe_test_tools_output.vcproj \
 	exe_test_tools_signal/exe_test_tools_signal.vcproj \

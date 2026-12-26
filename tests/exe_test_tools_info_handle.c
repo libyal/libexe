@@ -22,6 +22,7 @@
 #include <common.h>
 #include <file_stream.h>
 #include <memory.h>
+#include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
 
@@ -488,12 +489,12 @@ on_error:
 int exe_test_tools_info_handle_open_input(
      void )
 {
-	uint8_t mz_data[ 512 ] = { 0 };
+	uint8_t mz_data[ 512 ]     = { 0 };
 
-	info_handle_t *info_handle      = NULL;
-	libcerror_error_t *error        = NULL;
-	FILE *stream                    = NULL;
-	int result                      = 0;
+	info_handle_t *info_handle = NULL;
+	libcerror_error_t *error   = NULL;
+	FILE *test_stream          = NULL;
+	int result                 = 0;
 
 	/* Test error cases
 	 */
@@ -584,13 +585,13 @@ int exe_test_tools_info_handle_open_input(
 
 	/* Test regular cases
 	 */
-	stream = fopen(
-	          "exe_test_tools_info_handle.tmp",
-	          "w+b" );
+	test_stream = fopen(
+	               "exe_test_tools_info_handle.tmp",
+	               "w+b" );
 
 	EXE_TEST_ASSERT_IS_NOT_NULL(
-	 "stream",
-	 stream );
+	 "test_stream",
+	 test_stream );
 
 	mz_data[ 0 ] = 'M';
 	mz_data[ 1 ] = 'Z';
@@ -599,7 +600,7 @@ int exe_test_tools_info_handle_open_input(
 	          mz_data,
 	          sizeof( mz_data ),
 	          1,
-	          stream );
+	          test_stream );
 
 	EXE_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -607,14 +608,14 @@ int exe_test_tools_info_handle_open_input(
 	 1 );
 
 	result = fclose(
-	          stream );
+	          test_stream );
+
+	test_stream = NULL;
 
 	EXE_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 0 );
-
-	stream = NULL;
 
 	result = info_handle_initialize(
 	          &info_handle,
@@ -704,10 +705,10 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
-	if( stream != NULL )
+	if( test_stream != NULL )
 	{
 		fclose(
-		 stream );
+		 test_stream );
 	}
 	if( info_handle != NULL )
 	{
@@ -823,11 +824,11 @@ int exe_test_tools_info_handle_file_fprint(
 {
 	char line[ 128 ];
 
-	info_handle_t *info_handle      = NULL;
-	libcerror_error_t *error        = NULL;
-	FILE *stream                    = NULL;
-	int content_found               = 0;
-	int result                      = 0;
+	info_handle_t *info_handle = NULL;
+	libcerror_error_t *error   = NULL;
+	FILE *test_stream          = NULL;
+	int content_found          = 0;
+	int result                 = 0;
 
 	/* Test error cases
 	 */
@@ -849,13 +850,13 @@ int exe_test_tools_info_handle_file_fprint(
 
 	/* Test regular cases
 	 */
-	stream = fopen(
-	          "exe_test_tools_info_handle_fprint.tmp",
-	          "w+" );
+	test_stream = fopen(
+	               "exe_test_tools_info_handle_fprint.tmp",
+	               "w+" );
 
 	EXE_TEST_ASSERT_IS_NOT_NULL(
-	 "stream",
-	 stream );
+	 "test_stream",
+	 test_stream );
 
 	result = info_handle_initialize(
 	          &info_handle,
@@ -874,7 +875,7 @@ int exe_test_tools_info_handle_file_fprint(
 	 "error",
 	 error );
 
-	info_handle->notify_stream = stream;
+	info_handle->notify_stream = test_stream;
 
 	result = info_handle_file_fprint(
 	          info_handle,
@@ -890,28 +891,30 @@ int exe_test_tools_info_handle_file_fprint(
 	 error );
 
 	fseek(
-	 stream,
+	 test_stream,
 	 0,
 	 SEEK_SET );
 
 	while( fgets(
 	        line,
 	        (size_t) 128,
-	        stream ) != NULL )
+	        test_stream ) != NULL )
 	{
-		if( strstr(
-		         line,
-		         "Number of sections" ) != NULL )
+		if( narrow_string_search_string(
+		     line,
+		     "Number of sections",
+		     18 ) != NULL )
 		{
 			content_found = 1;
 		}
 	}
-
 	EXE_TEST_ASSERT_EQUAL_INT(
 	 "content found",
 	 content_found,
 	 1 );
 
+	/* Clean up
+	 */
 	result = info_handle_free(
 	          &info_handle,
 	          &error );
@@ -930,7 +933,7 @@ int exe_test_tools_info_handle_file_fprint(
 	 error );
 
 	fclose(
-	 stream );
+	 test_stream );
 
 	return( 1 );
 
@@ -940,10 +943,10 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
-	if( stream != NULL )
+	if( test_stream != NULL )
 	{
 		fclose(
-		 stream );
+		 test_stream );
 	}
 	if( info_handle != NULL )
 	{

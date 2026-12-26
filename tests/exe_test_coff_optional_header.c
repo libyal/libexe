@@ -289,6 +289,12 @@ int exe_test_coff_optional_header_read_data(
 	uint8_t data[ sizeof( exe_coff_optional_header_t ) + sizeof( exe_coff_optional_header_pe32_t ) + 17 * 8 ];
 	size_t number_of_entries_offset       = sizeof( exe_coff_optional_header_t ) + ( sizeof( exe_coff_optional_header_pe32_t ) - 4 );
 	size_t data_directories_offset        = sizeof( exe_coff_optional_header_t ) + sizeof( exe_coff_optional_header_pe32_t );
+	/* The PE32+ optional header does not contain a data base offset field
+	 * and the fields of the PE32+ optional header are located 4 bytes
+	 * earlier than those of the PE32 optional header.
+	 */
+	size_t number_of_entries_offset_pe32_plus = sizeof( exe_coff_optional_header_t ) - sizeof( uint32_t ) + ( sizeof( exe_coff_optional_header_pe32_plus_t ) - 4 );
+	size_t data_directories_offset_pe32_plus = sizeof( exe_coff_optional_header_t ) - sizeof( uint32_t ) + sizeof( exe_coff_optional_header_pe32_plus_t );
 	int result                            = 0;
 
 	memset(
@@ -552,6 +558,35 @@ int exe_test_coff_optional_header_read_data(
 
 	/* Test regular case with the PE32+ signature
 	 */
+	data[ number_of_entries_offset_pe32_plus + 0 ] = (uint8_t) 0x02;
+	data[ number_of_entries_offset_pe32_plus + 1 ] = (uint8_t) 0x00;
+	data[ number_of_entries_offset_pe32_plus + 2 ] = (uint8_t) 0x00;
+	data[ number_of_entries_offset_pe32_plus + 3 ] = (uint8_t) 0x00;
+
+	/* Data directory 0: export table
+	 */
+	data[ data_directories_offset_pe32_plus + 0 ] = (uint8_t) 0x78;
+	data[ data_directories_offset_pe32_plus + 1 ] = (uint8_t) 0x56;
+	data[ data_directories_offset_pe32_plus + 2 ] = (uint8_t) 0x34;
+	data[ data_directories_offset_pe32_plus + 3 ] = (uint8_t) 0x12;
+
+	data[ data_directories_offset_pe32_plus + 4 ] = (uint8_t) 0x00;
+	data[ data_directories_offset_pe32_plus + 5 ] = (uint8_t) 0x10;
+	data[ data_directories_offset_pe32_plus + 6 ] = (uint8_t) 0x00;
+	data[ data_directories_offset_pe32_plus + 7 ] = (uint8_t) 0x00;
+
+	/* Data directory 1: import table
+	 */
+	data[ data_directories_offset_pe32_plus + 8 ]  = (uint8_t) 0x21;
+	data[ data_directories_offset_pe32_plus + 9 ]  = (uint8_t) 0x43;
+	data[ data_directories_offset_pe32_plus + 10 ] = (uint8_t) 0x65;
+	data[ data_directories_offset_pe32_plus + 11 ] = (uint8_t) 0x87;
+
+	data[ data_directories_offset_pe32_plus + 12 ] = (uint8_t) 0x00;
+	data[ data_directories_offset_pe32_plus + 13 ] = (uint8_t) 0x00;
+	data[ data_directories_offset_pe32_plus + 14 ] = (uint8_t) 0x02;
+	data[ data_directories_offset_pe32_plus + 15 ] = (uint8_t) 0x00;
+
 	result = libexe_coff_optional_header_read_data(
 	          coff_optional_header,
 	          data,
@@ -566,6 +601,26 @@ int exe_test_coff_optional_header_read_data(
 	EXE_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ EXPORT_TABLE ].virtual_address",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_EXPORT_TABLE ].virtual_address,
+	 0x12345678 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ EXPORT_TABLE ].size",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_EXPORT_TABLE ].size,
+	 0x1000 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ IMPORT_TABLE ].virtual_address",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_IMPORT_TABLE ].virtual_address,
+	 0x87654321 );
+
+	EXE_TEST_ASSERT_EQUAL_UINT32(
+	 "data_directories[ IMPORT_TABLE ].size",
+	 coff_optional_header->data_directories[ LIBEXE_DATA_DIRECTORY_IMPORT_TABLE ].size,
+	 0x20000 );
 
 	/* Clean up
 	 */

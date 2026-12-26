@@ -489,6 +489,13 @@ int libexe_coff_optional_header_read_data(
 	}
 	else if( signature == LIBEXE_COFF_OPTIONAL_HEADER_SIGNATURE_PE32_PLUS )
 	{
+		/* The PE32+ optional header does not contain a data base offset
+		 * field and the image base offset field consists of 8 bytes, hence
+		 * the fields of the PE32+ optional header are located 4 bytes
+		 * earlier than those of the PE32 optional header.
+		 */
+		data_offset -= sizeof( uint32_t );
+
 		if( sizeof( exe_coff_optional_header_pe32_plus_t ) > ( data_size - data_offset ) )
 		{
 			libcerror_error_set(

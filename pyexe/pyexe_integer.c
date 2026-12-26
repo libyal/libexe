@@ -23,8 +23,8 @@
 #include <types.h>
 
 #include "pyexe_error.h"
-#include "pyexe_libcerror.h"
 #include "pyexe_integer.h"
+#include "pyexe_libcerror.h"
 #include "pyexe_python.h"
 
 /* Creates a new signed integer object from a 64-bit value
@@ -61,7 +61,9 @@ PyObject *pyexe_integer_signed_new_from_64bit(
 	}
 	integer_object = PyLong_FromLong(
 	                  (long) value_64bit );
-#endif
+
+#endif /* defined( HAVE_LONG_LONG ) */
+
 	return( integer_object );
 }
 
@@ -98,7 +100,9 @@ PyObject *pyexe_integer_unsigned_new_from_64bit(
 	}
 	integer_object = PyLong_FromUnsignedLong(
 	                  (long) value_64bit );
-#endif
+
+#endif /* defined( HAVE_LONG_LONG ) */
+
 	return( integer_object );
 }
 
@@ -237,7 +241,8 @@ int pyexe_integer_signed_copy_to_64bit(
 
 		return( -1 );
 	}
-#endif
+#endif /* defined( HAVE_LONG_LONG ) && ( SIZEOF_LONG_LONG > 8 ) */
+
 	*value_64bit = (int64_t) long_value;
 
 	return( 1 );
@@ -326,10 +331,10 @@ int pyexe_integer_unsigned_copy_to_64bit(
 
 #if defined( HAVE_LONG_LONG )
 			long_value = PyInt_AsUnsignedLongLongMask(
-				      integer_object );
+			              integer_object );
 #else
 			long_value = PyInt_AsUnsignedLongMask(
-				      integer_object );
+			              integer_object );
 #endif
 		}
 	}

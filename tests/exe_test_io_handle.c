@@ -411,21 +411,22 @@ on_error:
 int exe_test_io_handle_read_source(
      system_character_t *source )
 {
-	libcdata_array_t *sections_array = NULL;
-	libcerror_error_t *error         = NULL;
-	libbfio_handle_t *file_io_handle = NULL;
-	libexe_io_handle_t *io_handle            = NULL;
-	libexe_io_handle_t *file_io_handle2      = NULL;
 	uint8_t pe_header_offset_data[ 4 ];
 	uint8_t segment_data[ 2 ];
-	size64_t file_size               = 0;
-	uint16_t number_of_sections      = 0;
-	uint16_t number_of_sections_2    = 0;
-	uint32_t pe_header_offset        = 0;
-	int number_of_entries            = 0;
-	ssize_t read_count               = 0;
-	off64_t seek_offset              = 0;
-	int result                       = 0;
+
+	libcdata_array_t *sections_array    = NULL;
+	libcerror_error_t *error            = NULL;
+	libbfio_handle_t *file_io_handle    = NULL;
+	libexe_io_handle_t *io_handle       = NULL;
+	libexe_io_handle_t *file_io_handle2 = NULL;
+	size64_t file_size                  = 0;
+	uint16_t number_of_sections         = 0;
+	uint16_t number_of_sections_2       = 0;
+	uint32_t pe_header_offset           = 0;
+	int number_of_entries               = 0;
+	ssize_t read_count                  = 0;
+	off64_t seek_offset                 = 0;
+	int result                          = 0;
 
 	if( source == NULL )
 	{
